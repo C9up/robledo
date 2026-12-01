@@ -7,7 +7,10 @@
  *   part verifies each against the key built into the app, switches at the
  *   next start, and rolls back one that never reported ready.
  */
-export * as errors from "./errors.js";
+// Not `export * as errors from`: React Native's Babel preset (what Metro runs
+// over node_modules) does not transform an export namespace, and the bundle fails.
+import * as errors from "./errors.js";
+
 export {
 	type LatestUpdate,
 	Robledo,
@@ -18,3 +21,4 @@ export {
 	type RobledoRouter,
 	registerRobledoRoutes,
 } from "./server/routes.js";
+export { errors };

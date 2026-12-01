@@ -18,6 +18,9 @@
  * start after, and the previous one runs again.
  */
 import { TurboModuleRegistry } from "react-native";
+// Not `export * as errors from`: React Native's Babel preset (what Metro runs
+// over node_modules) does not transform an export namespace, and the bundle fails.
+import * as errors from "../errors.js";
 import {
 	E_ROBLEDO_BAD_RESPONSE,
 	E_ROBLEDO_NO_NATIVE_MODULE,
@@ -25,7 +28,7 @@ import {
 	E_ROBLEDO_REFUSED,
 } from "../errors.js";
 
-export * as errors from "../errors.js";
+export { errors };
 
 export const NATIVE_MODULE_NAME = "NativeRobledo";
 
