@@ -89,6 +89,13 @@ The signature is checked before any file is fetched. Files then come four at a
 time, each refused as soon as it runs past the size the signed manifest gives,
 and go to the native side as they arrive.
 
+Downloads go through React Native's `XMLHttpRequest`, not `fetch`: React
+Native's `fetch` only hands over a body once it is whole. The download is
+aborted when its headers announce too much or a compressed body, and at the
+first progress event past its limit (the signed size, or 1 MiB for `latest`).
+The body stays on the native side until it is complete, so an aborted one
+never reaches JavaScript.
+
 Updates are fetched over https; plain http is accepted only to this computer
 (`localhost`, `127.0.0.1`, or the emulator's `10.0.2.2`), for development.
 

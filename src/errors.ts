@@ -23,6 +23,12 @@ export const E_ROBLEDO_NO_NATIVE_MODULE = createError(
 	"E_ROBLEDO_NO_NATIVE_MODULE",
 );
 
+/** No `XMLHttpRequest` to download with: not inside a React Native app, and none given. */
+export const E_ROBLEDO_NO_HTTP_CLIENT = createError(
+	"[robledo] no XMLHttpRequest: checkForUpdate runs inside a React Native app, or is given one through its request option",
+	"E_ROBLEDO_NO_HTTP_CLIENT",
+);
+
 /** The server answered an update check with something other than an update. */
 export const E_ROBLEDO_BAD_RESPONSE = createError<[string]>(
 	"[robledo] %s",
