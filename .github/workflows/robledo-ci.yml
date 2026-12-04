@@ -94,6 +94,23 @@ jobs:
           cargo build --locked --release --target aarch64-linux-android
           test -s target/aarch64-linux-android/release/librobledo_client.a
 
+  # The same Rust client for iOS, device and simulator. A static library is
+  # not linked, so neither a Mac nor Apple's SDK is needed: a change that only
+  # breaks the iOS targets fails here, long before an iOS app exists.
+  ios:
+    name: iOS cross-build (aarch64, simulator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          targets: aarch64-apple-ios, aarch64-apple-ios-sim
+      - name: Build librobledo_client.a
+        run: |
+          cargo build --locked --release -p robledo-client --target aarch64-apple-ios --target aarch64-apple-ios-sim
+          test -s target/aarch64-apple-ios/release/librobledo_client.a
+          test -s target/aarch64-apple-ios-sim/release/librobledo_client.a
+
   # Advisories as errors (`--deny warnings`): anything accepted would be listed
   # in .cargo/audit.toml with the reason and what lets it go.
   audit:
@@ -132,7 +149,7 @@ jobs:
       # authenticates with).
       id-token: write
     timeout-minutes: 15
-    needs: [build-and-test, rust, android, audit, npm-audit]
+    needs: [build-and-test, rust, android, ios, audit, npm-audit]
     if: github.event_name == 'workflow_dispatch'
     # A publish is a deployment to npm. The environment's protection rules
     # (required reviewer, deployments from v* tags only) are what stands

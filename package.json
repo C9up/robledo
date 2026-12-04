@@ -32,6 +32,7 @@
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "test:rust": "cargo test --workspace",
+    "test:rust:ios": "cargo build --locked -p robledo-client --target aarch64-apple-ios --target aarch64-apple-ios-sim",
     "lint": "biome check src/ tests/",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit -p ."
