@@ -53,7 +53,6 @@
   "files": [
     "src",
     "dist",
-    "specs",
     "Cargo.toml",
     "Cargo.lock",
     "crates/robledo-client/src",
@@ -64,7 +63,6 @@
     "LICENSE"
   ],
   "reamNative": {
-    "specs": "specs",
     "rust": [
       {
         "manifest": "crates/robledo-client/Cargo.toml",
@@ -77,13 +75,13 @@
         "file": "android/robledo.cmake",
         "link": "robledo_link"
       },
-      "cxxModules": [
+      "bundleProvider": "com.c9up.robledo.Robledo.bundleFile",
+      "jsi": [
         {
-          "name": "NativeRobledo",
-          "header": "NativeRobledo.h"
+          "header": "robledo_jsi.h",
+          "install": "robledo::install"
         }
-      ],
-      "bundleProvider": "com.c9up.robledo.Robledo.bundleFile"
+      ]
     }
   },
   "publishConfig": {

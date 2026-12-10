@@ -26,8 +26,8 @@ object Robledo {
       // Built without `mobile.updates`: nothing to open, the app's own bundle runs.
       return null
     }
-    // The JSI module and the Rust client live in the app's native library.
-    com.facebook.soloader.SoLoader.loadLibrary("appmodules")
+    // The JSI functions and the Rust client live in the app's native library.
+    System.loadLibrary("appmodules")
     return try {
       nativeOpen(File(context.filesDir, "robledo").absolutePath, config)
     } catch (e: IllegalStateException) {

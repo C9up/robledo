@@ -19,13 +19,13 @@ export const E_ROBLEDO_NOT_BOOTED = createError(
 
 /** The app has no native robledo module: it was not built with robledo installed. */
 export const E_ROBLEDO_NO_NATIVE_MODULE = createError(
-	"[robledo] the NativeRobledo module is missing: build the app with @c9up/robledo installed (ream android:build)",
+	"[robledo] robledo's native functions are missing: build the app with @c9up/robledo installed (ream android:build)",
 	"E_ROBLEDO_NO_NATIVE_MODULE",
 );
 
-/** No `XMLHttpRequest` to download with: not inside a React Native app, and none given. */
+/** No `XMLHttpRequest` to download with: not inside an orbit app, and none given. */
 export const E_ROBLEDO_NO_HTTP_CLIENT = createError(
-	"[robledo] no XMLHttpRequest: checkForUpdate runs inside a React Native app, or is given one through its request option",
+	"[robledo] no XMLHttpRequest: checkForUpdate runs inside an orbit app, or is given one through its request option",
 	"E_ROBLEDO_NO_HTTP_CLIENT",
 );
 

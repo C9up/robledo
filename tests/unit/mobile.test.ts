@@ -5,14 +5,13 @@ import {
 	errors,
 	MAX_LATEST_BYTES,
 	markReady,
-	NATIVE_MODULE_NAME,
+	NATIVE_GLOBAL,
 	type NativeRobledo,
 	PARALLEL_DOWNLOADS,
 	type UpdateRequest,
 	updateStatus,
 	useNative,
 } from "../../src/mobile/index.js";
-import { modules } from "./reactNative.js";
 
 /**
  * Stands in for the native side: `verify` refuses what `refuse` says (the
@@ -103,10 +102,10 @@ type Sent = {
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
- * A server behind a stand-in for React Native's XMLHttpRequest: the headers
- * come first (readyState 2), then progress events whose `loaded` counts every
- * byte received so far, and the body only once whole, as `load` fires. That is
- * what React Native does: the body is held natively until it is complete.
+ * A server behind a stand-in for the host's XMLHttpRequest: the headers come
+ * first (readyState 2), then progress events whose `loaded` counts every byte
+ * received so far, and the body only once whole, as `load` fires: the body is
+ * held natively until it is complete.
  */
 function server(answers: { [url: string]: Answer }) {
 	const sent: Sent[] = [];
@@ -475,7 +474,7 @@ describe("checkForUpdate", () => {
 		);
 	});
 
-	it("uses React Native's XMLHttpRequest, and names its absence", async () => {
+	it("uses the host's XMLHttpRequest, and names its absence", async () => {
 		useNative(new FakeNative());
 		expect(await code(() => checkForUpdate())).toBe("E_ROBLEDO_NO_HTTP_CLIENT");
 		const { request, sent } = server({ [`${base}/latest`]: { status: 204 } });
@@ -593,15 +592,19 @@ describe("checkForUpdate", () => {
 });
 
 describe("the native module", () => {
-	it("is found through React Native's registry, and its absence is named", () => {
-		modules.delete(NATIVE_MODULE_NAME);
-		expect(() => updateStatus()).toThrow(/TurboModuleRegistry/);
-		modules.set(NATIVE_MODULE_NAME, { status: "not a function" });
-		expect(() => updateStatus()).toThrow(errors.E_ROBLEDO_NO_NATIVE_MODULE);
-		const native = new FakeNative();
-		modules.set(NATIVE_MODULE_NAME, native);
-		expect(updateStatus().runtimeVersion).toBe("rt1");
-		markReady();
-		expect(native.readies).toBe(1);
+	it("is the functions the app installed, and their absence is named", () => {
+		try {
+			Reflect.deleteProperty(globalThis, NATIVE_GLOBAL);
+			expect(() => updateStatus()).toThrow(errors.E_ROBLEDO_NO_NATIVE_MODULE);
+			Reflect.set(globalThis, NATIVE_GLOBAL, { status: "not a function" });
+			expect(() => updateStatus()).toThrow(errors.E_ROBLEDO_NO_NATIVE_MODULE);
+			const native = new FakeNative();
+			Reflect.set(globalThis, NATIVE_GLOBAL, native);
+			expect(updateStatus().runtimeVersion).toBe("rt1");
+			markReady();
+			expect(native.readies).toBe(1);
+		} finally {
+			Reflect.deleteProperty(globalThis, NATIVE_GLOBAL);
+		}
 	});
 });

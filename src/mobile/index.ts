@@ -17,9 +17,6 @@
  * reached its first screen: an update that never does is abandoned at the
  * start after, and the previous one runs again.
  */
-import { TurboModuleRegistry } from "react-native";
-// Not `export * as errors from`: React Native's Babel preset (what Metro runs
-// over node_modules) does not transform an export namespace, and the bundle fails.
 import * as errors from "../errors.js";
 import {
 	E_ROBLEDO_BAD_RESPONSE,
@@ -31,9 +28,10 @@ import {
 
 export { errors };
 
-export const NATIVE_MODULE_NAME = "NativeRobledo";
+/** Where the app's library puts robledo's JSI functions (android/src/main/cpp/robledo_jsi.cpp). */
+export const NATIVE_GLOBAL = "__robledo";
 
-/** The native module, structurally (see specs/NativeRobledo.ts). */
+/** The native functions, structurally (see robledo_jsi.cpp). */
 export interface NativeRobledo {
 	status(): string;
 	/** Check a manifest before any file is fetched: `{"id", "staging"}` as JSON, or throws why not. */
@@ -61,11 +59,10 @@ export type CheckResult =
 	| { kind: "staged"; id: string };
 
 /**
- * The part of an `XMLHttpRequest` `checkForUpdate` uses: React Native's global
- * one by default. Not `fetch`: React Native's `fetch` has no stream, so its
- * body only exists once it is whole, while an `XMLHttpRequest` reports the
- * bytes received as they arrive and `abort()` cancels the native download
- * before the body ever reaches JavaScript.
+ * The part of an `XMLHttpRequest` `checkForUpdate` uses: the host's global one
+ * by default. Not `fetch`: its body only exists once it is whole, while an
+ * `XMLHttpRequest` reports the bytes received as they arrive and `abort()`
+ * cancels the native download before the body ever reaches JavaScript.
  */
 export interface UpdateRequest {
 	responseType: "" | "arraybuffer" | "text";
@@ -112,7 +109,7 @@ function isNative(value: unknown): value is NativeRobledo {
 
 function native(): NativeRobledo {
 	if (override) return override;
-	const module = TurboModuleRegistry.getEnforcing(NATIVE_MODULE_NAME);
+	const module: unknown = Reflect.get(globalThis, NATIVE_GLOBAL);
 	if (!isNative(module)) {
 		throw new E_ROBLEDO_NO_NATIVE_MODULE();
 	}

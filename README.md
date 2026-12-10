@@ -65,7 +65,7 @@ newest once all its files are there. Deploy that directory with the app.
 
 ## What a phone accepts
 
-An update is for one **native runtime**: a digest of React Native's version
+An update is for one **native runtime**: a digest of the Hermes version
 and every native package's name and version, computed by `ream` at build and
 at publish. A phone asks only for its own runtime's updates and refuses any
 other: JS built against different native code needs a store release.
@@ -89,8 +89,8 @@ The signature is checked before any file is fetched. Files then come four at a
 time, each refused as soon as it runs past the size the signed manifest gives,
 and go to the native side as they arrive.
 
-Downloads go through React Native's `XMLHttpRequest`, not `fetch`: React
-Native's `fetch` only hands over a body once it is whole. The download is
+Downloads go through the host's `XMLHttpRequest`, not `fetch`: `fetch` only
+hands over a body once it is whole. The download is
 aborted when its headers announce too much or a compressed body, and at the
 first progress event past its limit (the signed size, or 1 MiB for `latest`).
 The body stays on the native side until it is complete, so an aborted one
